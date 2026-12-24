@@ -523,7 +523,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;v
 </script>
 <script>
 // 共享資料：Google 試算表（透過 Apps Script）
-const API='';
+const API='https://script.google.com/macros/s/AKfycbyh90_E4fLiwyEzW-8zK4wQJZ5zxL_k_JkgZRGcmzOI0rk5D6_7UN3DMziJayO0qFI/exec';
 window.claude={use:async()=>{if(!API)return null;
  let S=null,busy=0,gen=0;const subs=[],NAMES=['votes','tasks','notes'];
  const push=(c,f)=>f({docs:Object.entries(S[c]).map(([id,v])=>({id,data:()=>v}))});
