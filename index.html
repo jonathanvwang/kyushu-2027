@@ -492,7 +492,6 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;v
 | 1/7 | 柳川暖桌遊船 | 一般不用；9 人可打電話問能否包船 |
 | 1/7 | 佐賀競馬場、友の会巴士、新鳥栖回博多新幹線 | 不用（自由席即可，這天沒大行李）；開賽時間出發前查 |
 | 1/8 | 留福岡組：太宰府、天神 | 不用；熱門的博多一口餃子 6 人建議訂 |
-| 1/9 | 去機場計程車 2 台（6 人） | 建議前一天用 GO App 或請住宿叫車 |
 
 > **不用訂**：熊本機場利木津巴士、熊本城、水前寺成趣園、新幹線、日田高速巴士、福岡地鐵、西鐵電車（現場買）。
 
@@ -515,6 +514,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;v
 - [ ] 保險
 - [ ] 退稅新制
 - [ ] 申請 VJW（Visit Japan Web）
+- [ ] 自行購買 esim
 
 ## 📎 參考資料
 - [同伴整理的行程表（Google 試算表）](https://docs.google.com/spreadsheets/d/1Co_4i5dUDpqrfvuD14gFyjXjj2gXxilRyM5z1BSutJQ/edit?gid=971959972#gid=971959972)
@@ -575,7 +575,7 @@ const parse=MD=>MD.slice(MD.indexOf('### Day 1'),MD.indexOf('### 🚃')).split(/
  else parts=ts.map((t,j)=>({n:ts.length>1?['去下關的 3 人','留福岡的 6 人'][j]:'',rows:t.r}));
  const extra=(s.match(/^(\*\*18:30.*|> (?!.*今天吃什麼|- ).*)$/gm)||[]).map(x=>x.replace(/^> /,''));
  return{title,eat,notes,parts,extra,raw:s}});
-const D=parse(MD),D0=MD===SNAP?D:parse(SNAP),moved=i=>D[i].raw.trim()!==D0[i].raw.trim();if(D.length!==7)throw Error('天數不對');
+const D=parse(MD),D0=MD===SNAP?D:parse(SNAP);if(D.length!==7)throw Error('天數不對');
 const jp=()=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
 const now=jp(),ds=`${now.year}-${now.month}-${now.day}`,off=Math.round((Date.parse('2027-01-03')-Date.parse(ds))/864e5);
 let day=off<=0&&off>-7?-off:0;
@@ -726,14 +726,14 @@ const msgs=id=>{const a=Object.entries(data.notes).filter(([,n])=>n&&n.q===id).s
 const chat=id=>`<div class="talk"><h4>大家的意見</h4><ul class="msgs" id="ms-${id}" aria-live="polite">${msgs(id)}</ul><div class="say"><textarea id="ta-${id}" data-ta="${id}" rows="2" maxlength="500" placeholder="${hint()}" aria-label="留言">${E(draft[id]||'')}</textarea><button data-say="${id}">送出</button></div></div>`;
 const V={
 plan(){const d=D[day],ls=lanes(day);const multi=ls.length>1,cur=multi?Math.min(pick[day]??0,ls.length-1):0,un=day===3?M.map((m,k)=>k).filter(k=>!data.votes['group-m'+k]):[];
- const g3=day===3;return `<h2>${inl(d.title)}</h2>${moved(day)?'<p class="sm">HackMD 上這天有改過，完整內容<a href="https://hackmd.io/@Chieh-Chih-Lin/HkQZ80JlQg">看原文</a>。</p>':''}${g3?iam()+'<div id="pb">':''}${TUNE[day]&&!multi?'<p class="all">全員</p>':''}<div class="who1" ${TUNE[day]&&!multi?'hidden':''}>${multi?`<p class="sm">${g3?'選你要去的組，再點一次取消':'點一組看它的行程'}</p>`:''}${ls.map((l,i)=>{if(g3){const on=me!==''&&data.votes['group-m'+me]?.c===i;return `<button class="lane l${i} jn" id="j${i}" data-q="group" data-c="${i}" aria-pressed="${on}"><i>${on?'✓':''}</i><b>${inl(l.n)}</b>${l.w.length?chips(l.w):'<span class="sm">還沒有人</span>'}</button>`}const g=multi?'button':'div';return `<${g} class="lane l${i}" ${multi?`id="g${i}" data-g="${i}" aria-pressed="${i===cur}"`:''}><b>${inl(l.n)}</b>${l.w.length?chips(l.w):'<span class="sm">還沒有人</span>'}</${g}>`}).join('')}${un.length?`<div class="lane"><span class="sm">還沒選組</span>${chips(un,'un')}</div>`:''}</div>${g3?`<h3 class="th">三組的行程</h3><div class="tabs">${ls.map((l,i)=>{const[a,b]=l.n.split('：');return `<button class="l${i}" id="g${i}" data-g="${i}" aria-pressed="${i===cur}"><b>${inl(a)}</b>${inl(b||'')}</button>`}).join('')}</div>`:''}
+ const g3=day===3;return `<h2>${inl(d.title)}</h2>${g3?iam()+'<div id="pb">':''}${TUNE[day]&&!multi?'<p class="all">全員</p>':''}<div class="who1" ${TUNE[day]&&!multi?'hidden':''}>${multi?`<p class="sm">${g3?'選你要去的組，再點一次取消':'點一組看它的行程'}</p>`:''}${ls.map((l,i)=>{if(g3){const on=me!==''&&data.votes['group-m'+me]?.c===i;return `<button class="lane l${i} jn" id="j${i}" data-q="group" data-c="${i}" aria-pressed="${on}"><i>${on?'✓':''}</i><b>${inl(l.n)}</b>${l.w.length?chips(l.w):'<span class="sm">還沒有人</span>'}</button>`}const g=multi?'button':'div';return `<${g} class="lane l${i}" ${multi?`id="g${i}" data-g="${i}" aria-pressed="${i===cur}"`:''}><b>${inl(l.n)}</b>${l.w.length?chips(l.w):'<span class="sm">還沒有人</span>'}</${g}>`}).join('')}${un.length?`<div class="lane"><span class="sm">還沒選組</span>${chips(un,'un')}</div>`:''}</div>${g3?`<h3 class="th">三組的行程</h3><div class="tabs">${ls.map((l,i)=>{const[a,b]=l.n.split('：');return `<button class="l${i}" id="g${i}" data-g="${i}" aria-pressed="${i===cur}"><b>${inl(a)}</b>${inl(b||'')}</button>`}).join('')}</div>`:''}
  <div class="lanes">${ls.map((l,i)=>{if(i!==cur)return '';const r=route(l);return `<section class="lane l${i}">${multi?`<h3 class="lh">${inl(l.n)}</h3>`:''}${r.length>1?(real?`<iframe loading="lazy" title="Google 地圖路線" src="https://maps.google.com/maps?saddr=${r[0]}&daddr=${r.slice(1).join('+to:')}&output=embed"></iframe>`:'')+`<a class="go" href="https://www.google.com/maps/dir/${r.join('/')}">用 Google Maps 開整天路線</a>`:''}
  <ol class="tl">${list(l.items.flatMap(x=>{const y=tune(day,x);return[y,...(y.plus||[]).map(p=>({tm:'',p:[],...p}))]}))}${bed(day,i)}</ol>${(SHORT.includes(day)?[]:l.foot).map(f=>`<p class="sm"><strong>${E(f[0])}</strong>：${inl(f[1])}</p>`).join('')}</section>`}).join('')}</div>
  ${d.extra.filter(x=>!SHORT.includes(day)&&!(day===3&&/^\*\*18:30/.test(x))).map(x=>`<p>${inl(x)}</p>`).join('')}${d.eat&&!TUNE[day]?`<div class="eat">${blocks(d.eat)}</div>`:''}${SHORT.includes(day)?'':blocks(d.notes)}${g3?`</div><section class="q"><h3>1/6 分組討論</h3>${chat('group')}</section><p class="sm" id="sync">${sync()}</p>`:''}`},
 talk(){return `<h2>討論</h2>${iam()}<p class="sm">先選名字，再點選項或寫意見。選項再點一次就取消。</p>`+QT.filter(q=>!arc(q)).map(q=>`<section class="q"><h3>${q.t}</h3><p class="sm">${q.n}</p>${q.x||''}<div id="tb-${q.id}">${tbl(q)}</div>${chat(q.id)}</section>`).join('')+`<section class="q"><h3>其他想說的</h3><p class="sm">想去的地方、想吃的店、有問題都可以寫。</p>${chat('etc')}</section>`+old(QT.filter(arc))},
 tasks(){const n=T.filter(t=>data.tasks[t.id]?.done).length;return `<h2>大家的預訂</h2><p class="sm">${n}／${T.length} 完成。選負責的人，訂好再打勾。</p>`+T.map(t=>{const s=data.tasks[t.id]||{};return `<div class="task ${s.done?'ok':''}"><button id="d${t.id}" data-done="${t.id}" aria-pressed="${!!s.done}" aria-label="完成">${s.done?'✓':''}</button><div class="x">${inl(t.x)}</div><select id="w${t.id}" data-w="${t.id}" aria-label="負責人"><option value="">誰負責</option>${M.map((m,k)=>`<option value="m${k}" ${s.who==='m'+k?'selected':''}>${m[0]}</option>`).join('')}</select></div>`}).join('')+`<h2>每個人自己要做</h2><table class="mx"><thead><tr><th></th>${P.map(p=>`<th>${p[1]}</th>`).join('')}</tr></thead><tbody>${M.map((m,k)=>`<tr><th>${m[0]}</th>${P.map(p=>{const id=`p-${p[0]}-m${k}`,on=!!data.tasks[id];return `<td><button id="${id}" data-p="${id}" aria-pressed="${on}" aria-label="${m[0]}：${p[1]}">${on?'✓':''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table>`},
 info(){const S=[['出發前必看',between('## 基本資訊','## ✈️').replace(/^[^]*?(?=:::warning)/,'')],['航班',between('## ✈️','## 🏨')],['住宿',between('## 🏨','## 🗓️')],['交通',between('### 🚃','## 📍')],['景點和餐廳',between('## 📍','## 📝').replace(/^- (請把想去|🎫).*\n/gm,'')]];
- return `<input id="f" type="search" placeholder="搜尋景點、餐廳" aria-label="搜尋景點、餐廳" value="${E(find)}">`+S.map(([t,b],i)=>`<details id="i${i}" ${i==0||find&&i==4?'open':''}><summary>${t}</summary>${blocks(b)}</details>`).join('')+`<p class="sm">${window.tripMd?'內容直接讀自 HackMD，重新整理就會更新。':'現在讀不到 HackMD，先顯示 2026/12/24 的版本。'}<a href="https://hackmd.io/@Chieh-Chih-Lin/HkQZ80JlQg">開啟原文</a></p>`}};
+ return `<input id="f" type="search" placeholder="搜尋景點、餐廳" aria-label="搜尋景點、餐廳" value="${E(find)}">`+S.map(([t,b],i)=>`<details id="i${i}" ${i==0||find&&i==4?'open':''}><summary>${t}</summary>${blocks(b)}</details>`).join('')+`<p class="sm">${window.tripMd?'重新整理就會看到最新的行程。':'現在讀不到行程檔，先顯示 2026/12/25 的版本。'}<a href="https://github.com/jonathanvwang/kyushu-2027/blob/main/trip.md">開啟行程檔</a></p>`}};
 const view=()=>V[location.hash.slice(1)]?location.hash.slice(1):'plan';
 function filt(){const a=$('i4');if(!a)return;const s=find.trim().toLowerCase();if(s)a.open=true;a.querySelectorAll('tr[data-f]').forEach(r=>r.hidden=!!s&&!r.dataset.f.includes(s));a.querySelectorAll('table').forEach(t=>{const h=!t.querySelector('tr[data-f]:not([hidden])');t.hidden=h;if(t.previousElementSibling?.tagName==='H3')t.previousElementSibling.hidden=h})}
 let last='',lastH='';const sync=()=>shared?'所有打開這頁的人會看到同一份內容。':'目前只存在這台裝置，還沒和別人同步。';
@@ -768,6 +768,6 @@ window.tripLabel=(c,id,v)=>{if(c==='notes')return{title:Q.find(q=>q.id===v.q)?.t
  return{title:plain(T.find(t=>t.id===id)?.x||''),name:M[+(v.who||'').slice(1)]&&v.who?M[+v.who.slice(1)][0]:'',text:v.done?'完成':'還沒'}};
 }
 (async()=>{document.getElementById('v').innerHTML='<p class="sm">讀取行程中</p>';
- try{const r=await fetch('https://hackmd.io/@Chieh-Chih-Lin/HkQZ80JlQg/download',{signal:AbortSignal.timeout(6000)}),s=await r.text();if(r.ok&&s.includes('### Day 7'))window.tripMd=s.replace(/\r\n/g,'\n')}catch{}
+ try{const r=await fetch('trip.md',{cache:'no-cache',signal:AbortSignal.timeout(6000)}),s=await r.text();if(r.ok&&s.includes('### Day 7'))window.tripMd=s.replace(/\r\n/g,'\n')}catch{}
  try{app()}catch(e){console.error(e);if(!window.tripMd)throw e;window.tripMd=null;app()}})();
 </script></body></html>
