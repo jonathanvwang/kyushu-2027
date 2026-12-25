@@ -585,7 +585,7 @@ const plain=s=>s.replace(/\*\*|\[|\]\(.*?\)/g,'');
 const T=(()=>{const s=between('## 📝','## 🗳️'),o=[];for(const m of s.matchAll(/^- \[ \] (.*)/gm))o.push(m[1]);
  for(const t of tables(s))for(const r of t.r)if(/📞|^要訂|^建議前一天/.test(r[2]))o.push(`**${r[0]} ${r[1]}**：${r[2]}`);
  return o.filter(x=>!x.includes('請大家')).map(x=>({id:'t'+hash(plain(x).slice(0,14)),x}))})();
-const P=[['ins','保險'],['vjw','VJW'],['tax','退稅新制'],['bag','量行李']];
+const P=[['ins','保險'],['vjw','VJW'],['tax','退稅新制'],['bag','量行李'],['sim','eSIM'],['mil','役男出境']];
 function toast(s){$('toast').textContent=s;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',3500)}
 let ready=!window.claude;
 async function save(c,id,v,fail){const old=data[c][id];if(v)data[c][id]=v;else delete data[c][id];draw();
